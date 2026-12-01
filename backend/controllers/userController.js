@@ -1,9 +1,9 @@
+import validator from "validator";
+import { v2 as cloudinary } from "cloudinary";
+import bcrypt from "bcryptjs";
+
 import User from "../models/userModel.js";
 import Notification from "../models/notificationModel.js";
-
-import validator from "validator";
-
-import bcrypt from "bcryptjs";
 
 export const getUserProfile = async (req, res) => {
   const { username } = req.params;
@@ -89,16 +89,10 @@ export const suggestedUsers = async (req, res) => {
 };
 
 export const updateUser = async (req, res) => {
-  const {
-    username,
-    fullname,
-    bio,
-    currentPassword,
-    profileImg,
-    coverImg,
-    newPassword,
-  } = req.body;
+  const { username, fullname, bio, email, link, currentPassword, newPassword } =
+    req.body;
 
+  let { profileImg, coverImg } = req.body;
   try {
     const userId = req.user._id;
 
@@ -141,20 +135,29 @@ export const updateUser = async (req, res) => {
       user.password = hashedPassword || user.password;
     }
 
-    // cover and profile image will be remining for later
     if (coverImg) {
+      const uploudedResponse = await cloudinary.uploader.upload(profileImg);
+
+      profileImg = uploudedResponse.secure_url;
     }
     if (profileImg) {
+      const uploudedResponse = await cloudinary.uploader.upload(coverImg);
+
+      coverImg = uploudedResponse.secure_url;
     }
 
     user.fullname = fullname || user.fullname;
     user.username = username || user.username;
     user.bio = bio || user.bio;
+    user.email = email || user.email;
+    user.link = link || user.link;
+    user.profileImg = profileImg || user.profileImg;
+    user.coverImg = coverImg || user.coverImg;
 
     await user.save();
 
     user.password = null;
-    res.status(200).json({ message: user });
+    res.status(200).json(user);
   } catch (e) {
     console.log("error in updateUser controller  ", e.message);
     res.status(500).json({ error: e.message });
