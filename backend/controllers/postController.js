@@ -111,11 +111,11 @@ export const likeUnlikePost = async (req, res) => {
 
     if (isLike) {
       await Post.updateOne({ _id: postId }, { $pull: { likes: userId } });
-
+      await User.updateOne({ _id: userId }, { $pull: { likedPosts: postId } });
       res.status(200).json({ message: "post unliked" });
     } else {
       post.likes.push(userId);
-
+      await User.updateOne({ _id: userId }, { $push: { likedPosts: postId } });
       await post.save();
 
       const notification = new Notification({

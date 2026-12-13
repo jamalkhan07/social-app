@@ -14,7 +14,6 @@ router.post("/create", auth, createPost);
 router.delete("/delete/:id", auth, deletePost);
 router.post("/comment/:id", auth, commentOnPost);
 router.put("/like/:id", auth, likeUnlikePost);
-
 router.get("/getAllPosts", auth, getAllPosts);
 
 export default router;
